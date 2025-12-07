@@ -1,0 +1,64 @@
+---
+# Política de seguridad de pods (Pod Security Policy)
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: fintechapp-psp
+  labels:
+    app: fintechapp
+spec:
+  privileged: false
+  allowPrivilegeEscalation: false
+  requiredDropCapabilities:
+  - ALL
+  allowedCapabilities:
+  - NET_BIND_SERVICE
+  volumes:
+  - "configMap"
+  - "emptyDir"
+  - "projected"
+  - "secret"
+  - "downwardAPI"
+  - "persistentVolumeClaim"
+  hostNetwork: false
+  hostIPC: false
+  hostPID: false
+  runAsUser:
+    rule: "MustRunAsNonRoot"
+  seLinux:
+    rule: "MustRunAs"
+    seLinuxOptions:
+      level: "s0:c123,c456"
+  readOnlyRootFilesystem: false
+
+---
+# ClusterRole para PodSecurityPolicy
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fintechapp-psp-user
+  labels:
+    app: fintechapp
+rules:
+- apiGroups: ["policy"]
+  resources: ["podsecuritypolicies"]
+  verbs: ["use"]
+  resourceNames:
+  - fintechapp-psp
+
+---
+# ClusterRoleBinding para PodSecurityPolicy
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: fintechapp-psp-user
+  labels:
+    app: fintechapp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: fintechapp-psp-user
+subjects:
+- kind: ServiceAccount
+  name: fintechapp
+  namespace: fintechapp

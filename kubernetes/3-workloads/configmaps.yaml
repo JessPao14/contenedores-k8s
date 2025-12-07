@@ -1,0 +1,101 @@
+---
+# ConfigMap para el backend
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: backend
+data:
+  application.properties: |
+    server.port=8080
+    server.servlet.context-path=/api
+    spring.application.name=fintechapp-backend
+    
+    # Base de datos
+    spring.datasource.hikari.maximum-pool-size=20
+    spring.datasource.hikari.minimum-idle=5
+    
+    # JPA/Hibernate
+    spring.jpa.hibernate.ddl-auto=validate
+    spring.jpa.show-sql=false
+    
+    # Logging
+    logging.level.root=INFO
+    logging.level.com.fintechapp=DEBUG
+    
+    # Actuator
+    management.endpoints.web.exposure.include=health,metrics,prometheus
+    management.endpoint.health.show-details=always
+
+---
+# ConfigMap para el frontend
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: frontend
+data:
+  default.conf: |
+    upstream backend {
+      server backend-service.fintechapp.svc.cluster.local:8080;
+    }
+    
+    server {
+      listen 3000;
+      server_name _;
+      
+      client_max_body_size 10M;
+      
+      location / {
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+        try_files $uri $uri/ /index.html;
+      }
+      
+      location /api/ {
+        proxy_pass http://backend/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+      }
+      
+      location /health {
+        return 200 "healthy\n";
+        add_header Content-Type text/plain;
+      }
+    }
+
+---
+# ConfigMap para Postgres
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: database
+data:
+  postgresql.conf: |
+    max_connections = 200
+    shared_buffers = 256MB
+    effective_cache_size = 1GB
+    maintenance_work_mem = 64MB
+    checkpoint_completion_target = 0.9
+    wal_buffers = 16MB
+    default_statistics_target = 100
+    random_page_cost = 1.1
+    effective_io_concurrency = 200
+    work_mem = 1310kB
+    min_wal_size = 1GB
+    max_wal_size = 4GB
+    max_worker_processes = 4
+    max_parallel_workers_per_gather = 2
+    max_parallel_workers = 4

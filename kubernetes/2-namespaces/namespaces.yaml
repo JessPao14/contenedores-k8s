@@ -1,0 +1,35 @@
+---
+# Namespace para la aplicación de producción
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fintechapp
+  labels:
+    environment: production
+    app: fintechapp
+  annotations:
+    description: "Namespace para la aplicación de gestión financiera FinTech Solutions"
+
+---
+# Namespace para herramientas de monitoreo y logging
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    environment: production
+    purpose: monitoring
+  annotations:
+    description: "Namespace para servicios de monitoreo, logging y alertas"
+
+---
+# Namespace para servicios de infraestructura
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: infrastructure
+  labels:
+    environment: production
+    purpose: infrastructure
+  annotations:
+    description: "Namespace para servicios de infraestructura como ingress, storage, etc"

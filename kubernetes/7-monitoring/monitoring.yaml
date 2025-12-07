@@ -1,0 +1,19 @@
+---
+# ServiceMonitor para Prometheus (si está instalado)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: fintechapp-backend
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: backend
+spec:
+  selector:
+    matchLabels:
+      app: fintechapp
+      component: backend
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics

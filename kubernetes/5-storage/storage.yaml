@@ -1,0 +1,85 @@
+---
+# StorageClass para almacenamiento local
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-storage
+  labels:
+    app: fintechapp
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+
+---
+# PersistentVolume para almacenamiento local (Nodo 1)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-database-node1
+  labels:
+    type: local
+    node: node1
+spec:
+  capacity:
+    storage: 20Gi
+  volumeMode: Filesystem
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /mnt/data/fintechapp
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - node1
+
+---
+# PersistentVolume para almacenamiento local (Nodo 2)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-database-node2
+  labels:
+    type: local
+    node: node2
+spec:
+  capacity:
+    storage: 20Gi
+  volumeMode: Filesystem
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /mnt/data/fintechapp
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - node2
+
+---
+# PersistentVolumeClaim para la base de datos
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fintechapp-db-pvc
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: database
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: local-storage
+  resources:
+    requests:
+      storage: 10Gi

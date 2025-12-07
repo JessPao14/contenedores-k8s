@@ -1,0 +1,75 @@
+---
+# Servicio para el backend
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: backend
+  annotations:
+    description: "Servicio interno para el backend de FinTech"
+spec:
+  type: ClusterIP
+  selector:
+    app: fintechapp
+    component: backend
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: metrics
+    protocol: TCP
+  sessionAffinity: None
+
+---
+# Servicio para el frontend
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: frontend
+  annotations:
+    description: "Servicio para el frontend de FinTech"
+spec:
+  type: LoadBalancer
+  selector:
+    app: fintechapp
+    component: frontend
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    protocol: TCP
+  sessionAffinity: None
+
+---
+# Servicio para la base de datos (StatefulSet)
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-service
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: database
+  annotations:
+    description: "Servicio headless para PostgreSQL"
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: fintechapp
+    component: database
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: postgres
+    protocol: TCP

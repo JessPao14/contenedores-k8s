@@ -1,0 +1,41 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fintechapp-frontend
+  namespace: fintechapp
+  labels:
+    app: fintechapp
+    component: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fintechapp
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: fintechapp
+        component: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: nginx:alpine
+        ports:
+        - name: http
+          containerPort: 80
+        volumeMounts:
+        - name: html-content
+          mountPath: /usr/share/nginx/html
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+      volumes:
+      - name: html-content
+        configMap:
+          name: frontend-html

@@ -1,0 +1,29 @@
+---
+# StorageClass para Docker Desktop (usa hostPath)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+
+---
+# PersistentVolume para Docker Desktop
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-database-docker
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: 20Gi
+  volumeMode: Filesystem
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  hostPath:
+    path: /tmp/fintechapp-data
+    type: DirectoryOrCreate
